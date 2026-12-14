@@ -2,13 +2,15 @@
 LangChain learning entry point.
 """
 
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 from config import RunConfig, load_config
 
 
 def main() -> None:
-    """Initialize a LangChain chat model, invoke it with a prompt, and print the reply.
+    """Build a prompt -> model -> parser chain and stream the reply to the terminal.
 
     :return: None.
     """
@@ -23,8 +25,19 @@ def main() -> None:
         **config.model_options,
     )
 
-    response = model.invoke(config.prompt)
-    print(response.content)
+    prompt_template = ChatPromptTemplate.from_messages(
+        [
+            ("system", "You are a helpful assistant. Answer in {style}."),
+            ("human", "{question}"),
+        ]
+    )
+
+    chain = prompt_template | model | StrOutputParser()
+
+    inputs = {"style": "one short sentence", "question": config.prompt}
+    for text_chunk in chain.stream(inputs):
+        print(text_chunk, end="", flush=True)
+    print()
 
 
 if __name__ == "__main__":

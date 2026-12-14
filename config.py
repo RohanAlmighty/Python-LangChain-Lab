@@ -36,7 +36,9 @@ def _parse_args(providers: Dict[str, Dict[str, Optional[str]]]) -> argparse.Name
     """
 
     parser = argparse.ArgumentParser(description="Send a prompt to a chat model.")
-    parser.add_argument("prompt", nargs="?", help="Prompt to send (interactive if omitted).")
+    parser.add_argument(
+        "prompt", nargs="?", help="Prompt to send (interactive if omitted)."
+    )
     parser.add_argument(
         "--provider",
         choices=providers,
@@ -44,7 +46,9 @@ def _parse_args(providers: Dict[str, Dict[str, Optional[str]]]) -> argparse.Name
         help="Provider to use (default: LLM_PROVIDER or ollama).",
     )
     parser.add_argument("--model", help="Override the provider's default model.")
-    parser.add_argument("--reasoning-effort", help="Override reasoning effort (e.g. low, medium, high).")
+    parser.add_argument(
+        "--reasoning-effort", help="Override reasoning effort (e.g. low, medium, high)."
+    )
     return parser.parse_args()
 
 
@@ -63,17 +67,25 @@ def load_config() -> RunConfig:
     if args.provider not in providers:
         raise ValueError(f"Unsupported provider '{args.provider}'.")
 
-    prompt: str = (args.prompt if args.prompt is not None else input("Ask a question: ")).strip()
+    prompt: str = (
+        args.prompt if args.prompt is not None else input("Ask a question: ")
+    ).strip()
     if not prompt:
         raise ValueError("Prompt cannot be empty.")
 
     provider = providers[args.provider]
     model: str = (args.model or str(provider["model"])).strip()
-    api_key: Optional[str] = provider["api_key"] or os.getenv(str(provider["api_key_env"]))
+    api_key: Optional[str] = provider["api_key"] or os.getenv(
+        str(provider["api_key_env"])
+    )
     if not api_key:
-        raise ValueError(f"Set {provider['api_key_env']} to use the '{args.provider}' provider.")
+        raise ValueError(
+            f"Set {provider['api_key_env']} to use the '{args.provider}' provider."
+        )
 
-    reasoning_effort: Optional[str] = (args.reasoning_effort or provider.get("reasoning_effort") or "").strip() or None
+    reasoning_effort: Optional[str] = (
+        args.reasoning_effort or provider.get("reasoning_effort") or ""
+    ).strip() or None
     model_options: Dict[str, object] = (
         {"reasoning": {"effort": reasoning_effort}} if reasoning_effort else {}
     )

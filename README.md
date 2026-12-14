@@ -18,7 +18,7 @@ Install dependencies:
 uv sync
 ```
 
-Run with an inline prompt (defaults to `ollama`):
+Run with an inline prompt (defaults to `ollama`). The reply streams into the terminal as it is generated:
 
 ```bash
 uv run python main.py "Explain LangChain in one sentence"
@@ -62,3 +62,19 @@ uv run python main.py --provider groq --model openai/gpt-oss-20b "Hello"
 - `config.py`: CLI argument parsing, environment variable lookup, and provider config loading.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
 - `.env.example`: Template for the local `.env` file.
+
+## License
+
+This project is licensed under the MIT License. See [`LICENSE`](LICENSE) for details.
+
+## Learning Progress
+
+Each step builds on the one before it in `main.py`.
+
+- [x] **Chat model**: create a `ChatOpenAI` client and call it with a single string.
+- [x] **Messages**: send a `SystemMessage` and a `HumanMessage` as a list.
+- [x] **Prompt templates**: fill `{style}` and `{question}` placeholders with `ChatPromptTemplate`.
+- [x] **Chains and streaming**: join the template, model, and `StrOutputParser` with `|`, and print the reply as it streams.
+- [ ] **Batch**: run the same chain over a list of inputs with `chain.batch(...)`.
+- [ ] **Output parsers**: parse the reply into structured data.
+- [ ] **Structured output**: ask the model for a fixed schema.
