@@ -78,6 +78,7 @@ uv run python -m lessons.chat_model --provider groq --model openai/gpt-oss-20b "
   - `prompt_templates.py`: Fill placeholders in a chat prompt template.
   - `chains.py`: Join prompt, model, and parser with `|`, then stream the reply.
   - `batch.py`: Run a chain on a batch of questions.
+  - `output_parsers.py`: Ask for JSON and parse the reply into a dictionary.
 - `main.py`: Entry point that runs the latest lesson (`lessons/batch.py`).
 - `config.py`: CLI argument parsing, environment variable lookup, and provider config loading.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
@@ -92,8 +93,13 @@ Each lesson builds on the one before it.
 - [x] **Prompt templates**: [`lessons/prompt_templates.py`](lessons/prompt_templates.py). Fill `{style}` and `{question}` placeholders with `ChatPromptTemplate`.
 - [x] **Chains and streaming**: [`lessons/chains.py`](lessons/chains.py). Join the template, model, and `StrOutputParser` with `|`, and print the reply as it streams.
 - [x] **Batch**: [`lessons/batch.py`](lessons/batch.py). Run the same chain over a list of inputs with `chain.batch(...)`.
-- [ ] **Output parsers**: parse the reply into structured data.
+- [x] **Output parsers**: [`lessons/output_parsers.py`](lessons/output_parsers.py). Ask for JSON and parse the reply into a Python dictionary with `JsonOutputParser`.
 - [ ] **Structured output**: ask the model for a fixed schema.
+- [ ] **Tools**: let the model ask your Python functions to run, then send the results back.
+- [ ] **Memory**: keep chat history across questions.
+- [ ] **Model settings**: set temperature and max tokens, and switch providers with `init_chat_model`.
+- [ ] **Error handling**: add retries and a fallback model.
+- [ ] **Agents**: let the model pick tools in a loop until it has an answer.
 
 ## License
 
