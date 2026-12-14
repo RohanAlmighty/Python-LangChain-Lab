@@ -28,28 +28,15 @@ class RunConfig:
     model_options: Dict[str, object]
 
 
-def load_config() -> RunConfig:
-    """Load provider configuration and parse CLI arguments into a RunConfig.
+def _parse_args(providers: Dict[str, Dict[str, Optional[str]]]) -> argparse.Namespace:
+    """Parse CLI arguments for prompt and provider overrides.
 
-    Reads provider defaults from ``providers.json``, applies CLI overrides and
-    environment variables, validates required fields, and resolves the prompt
-    (reading interactively if omitted from the command line).
-
-    :return: Populated ``RunConfig`` ready to initialize a chat model.
-    :raises ValueError: If the selected provider requires an API key environment
-        variable that is not set.
+    :param providers: Mapping of supported provider names to their config dicts.
+    :return: Parsed CLI argument namespace.
     """
 
-    config_path = Path(__file__).with_name("providers.json")
-    with config_path.open(encoding="utf-8") as config_file:
-        providers: Dict[str, Dict[str, Optional[str]]] = json.load(config_file)
-
     parser = argparse.ArgumentParser(description="Send a prompt to a chat model.")
-    parser.add_argument(
-        "prompt",
-        nargs="?",
-        help="Prompt to send. If omitted, enter it interactively.",
-    )
+    parser.add_argument("prompt", nargs="?", help="Prompt to send (interactive if omitted).")
     parser.add_argument(
         "--provider",
         choices=providers,
@@ -57,54 +44,44 @@ def load_config() -> RunConfig:
         help="Provider to use (default: LLM_PROVIDER or ollama).",
     )
     parser.add_argument("--model", help="Override the provider's default model.")
-    parser.add_argument(
-        "--reasoning-effort",
-        help="Override the provider's reasoning effort (for example: low, medium, or high).",
-    )
-    args = parser.parse_args()
+    parser.add_argument("--reasoning-effort", help="Override reasoning effort (e.g. low, medium, high).")
+    return parser.parse_args()
 
+
+def load_config() -> RunConfig:
+    """Load environment, provider defaults, and CLI overrides into a RunConfig.
+
+    :return: Populated ``RunConfig`` ready to initialize a chat model.
+    :raises ValueError: If the prompt is empty or a required API key env var is missing.
+    """
+
+    providers_path = Path(__file__).with_name("providers.json")
+    providers: Dict[str, Dict[str, Optional[str]]] = json.loads(
+        providers_path.read_text(encoding="utf-8")
+    )
+    args = _parse_args(providers)
     if args.provider not in providers:
-        parser.error(f"Unsupported provider '{args.provider}'.")
+        raise ValueError(f"Unsupported provider '{args.provider}'.")
 
-    prompt: str = args.prompt if args.prompt is not None else input("Ask a question: ")
-    if not prompt.strip():
-        parser.error("Prompt cannot be empty.")
+    prompt: str = (args.prompt if args.prompt is not None else input("Ask a question: ")).strip()
+    if not prompt:
+        raise ValueError("Prompt cannot be empty.")
 
-    if args.model is not None:
-        args.model = args.model.strip()
-        if not args.model:
-            parser.error("--model cannot be empty.")
+    provider = providers[args.provider]
+    model: str = (args.model or str(provider["model"])).strip()
+    api_key: Optional[str] = provider["api_key"] or os.getenv(str(provider["api_key_env"]))
+    if not api_key:
+        raise ValueError(f"Set {provider['api_key_env']} to use the '{args.provider}' provider.")
 
-    if args.reasoning_effort is not None:
-        args.reasoning_effort = args.reasoning_effort.strip()
-        if not args.reasoning_effort:
-            parser.error("--reasoning-effort cannot be empty.")
-
-    provider_config = providers[args.provider]
-    model_name: str = args.model if args.model is not None else str(provider_config["model"])
-    api_key: Optional[str] = provider_config["api_key"]
-
-    if api_key is None:
-        api_key_env = str(provider_config["api_key_env"])
-        api_key = os.getenv(api_key_env)
-        if not api_key:
-            raise ValueError(f"Set {api_key_env} to use the '{args.provider}' provider.")
-
-    reasoning_effort: Optional[str] = (
-        args.reasoning_effort
-        if args.reasoning_effort is not None
-        else provider_config.get("reasoning_effort")
-    )
+    reasoning_effort: Optional[str] = (args.reasoning_effort or provider.get("reasoning_effort") or "").strip() or None
     model_options: Dict[str, object] = (
-        {"reasoning": {"effort": reasoning_effort}}
-        if reasoning_effort is not None
-        else {}
+        {"reasoning": {"effort": reasoning_effort}} if reasoning_effort else {}
     )
 
     return RunConfig(
         prompt=prompt,
-        model=model_name,
-        base_url=str(provider_config["base_url"]),
+        model=model,
+        base_url=str(provider["base_url"]),
         api_key=api_key,
         model_options=model_options,
     )

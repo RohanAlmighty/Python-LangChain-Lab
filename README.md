@@ -32,7 +32,7 @@ uv run python main.py
 
 ## Configuration
 
-Copy `.env.example` to `.env` if you want to set defaults via environment variables:
+Put your settings in a `.env` file at the project root. VS Code loads it into the integrated terminal when `python.terminal.useEnvFile` is enabled, so no extra code is needed to read it.
 
 ```bash
 cp .env.example .env
@@ -53,7 +53,7 @@ cp .env.example .env
 Example with Groq and a custom model:
 
 ```bash
-uv run --env-file .env python main.py --provider groq --model openai/gpt-oss-20b "Hello"
+uv run python main.py --provider groq --model openai/gpt-oss-20b "Hello"
 ```
 
 ## Project Structure
@@ -61,4 +61,4 @@ uv run --env-file .env python main.py --provider groq --model openai/gpt-oss-20b
 - `main.py`: LangChain code—this is the file to read and edit while learning.
 - `config.py`: CLI argument parsing, environment variable lookup, and provider config loading.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
-- `.env.example`: Template for local environment variables.
+- `.env.example`: Template for the local `.env` file.
