@@ -1,25 +1,64 @@
 # Python-LangChain-Lab
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+A hands-on repository for learning LangChain from scratch. All LangChain code lives in `main.py`, while CLI parsing and provider configuration live in `config.py` and `providers.json`.
+
+## Prerequisites
+
+- Python 3.10+
+- [`uv`](https://docs.astral.sh/uv/)
+- One of the configured OpenAI-compatible providers:
+  - **Ollama** running locally (default, `http://localhost:11434/v1`)
+  - **Groq** with a `GROQ_API_KEY` environment variable
 
 ## Getting Started
 
-Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+Install dependencies:
 
 ```bash
 uv sync
+```
+
+Run with an inline prompt (defaults to `ollama`):
+
+```bash
+uv run python main.py "Explain LangChain in one sentence"
+```
+
+Or run interactively (you will be prompted to type a question):
+
+```bash
 uv run python main.py
 ```
 
 ## Configuration
 
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+Copy `.env.example` to `.env` if you want to set defaults via environment variables:
+
+```bash
+cp .env.example .env
+```
+
+- `LLM_PROVIDER`: Default provider (`ollama` or `groq`). Defaults to `ollama`.
+- `GROQ_API_KEY`: Required only when using `--provider groq` or `LLM_PROVIDER=groq`.
+
+### CLI Options
+
+| Flag | Description |
+| --- | --- |
+| `prompt` | Positional prompt text. Omit to enter interactively. |
+| `--provider` | Provider key from `providers.json` (`ollama` or `groq`). |
+| `--model` | Override the provider's default model. |
+| `--reasoning-effort` | Override the provider's reasoning effort (e.g. `low`, `medium`, `high`). |
+
+Example with Groq and a custom model:
+
+```bash
+uv run --env-file .env python main.py --provider groq --model openai/gpt-oss-20b "Hello"
+```
 
 ## Project Structure
 
-- `main.py`: Excepteur sint occaecat cupidatat non proident.
-- `providers.json`: Sunt in culpa qui officia deserunt mollit anim id est laborum.
-
-## License
-
-Lorem ipsum placeholder text. Replace with an actual license.
+- `main.py`: LangChain code—this is the file to read and edit while learning.
+- `config.py`: CLI argument parsing, environment variable lookup, and provider config loading.
+- `providers.json`: Provider endpoints, default models, and reasoning settings.
+- `.env.example`: Template for local environment variables.
