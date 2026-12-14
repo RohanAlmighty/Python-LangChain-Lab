@@ -1,6 +1,14 @@
+<div align="center">
+
 # Python-LangChain-Lab
 
-A hands-on repository for learning LangChain from scratch. Each LangChain topic has its own file in `lessons/`. Shared setup (CLI parsing and provider configuration) lives in `config.py` and `providers.json`, so the lesson files only contain LangChain code.
+[![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://www.langchain.com/) [![Python](https://img.shields.io/badge/Python-FFD43B?style=for-the-badge&logo=python&logoColor=blue)](https://www.python.org/)
+
+A hands-on repository for learning LangChain from scratch.
+
+</div>
+
+Each LangChain topic has its own file in `lessons/`. Shared setup (CLI parsing and provider configuration) lives in `config.py` and `providers.json`, so the lesson files only contain LangChain code.
 
 ## Prerequisites
 
