@@ -17,10 +17,7 @@ from openai import (
     RateLimitError,
 )
 
-from config import RunConfig, load_config
-
-# Lesson defaults. Anything passed on the command line overrides these.
-DEFAULT_SETTINGS: Dict[str, object] = {"temperature": 0.2, "max_tokens": 2048}
+from config import DEFAULT_SETTINGS, RunConfig, load_config
 
 # A model name that does not exist. The call fails on purpose so the fallback runs.
 PRIMARY_MODEL: str = "lesson-model-that-does-not-exist"

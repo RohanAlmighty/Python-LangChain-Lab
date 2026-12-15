@@ -2,7 +2,7 @@
 Lesson 8: let the model ask for a Python function to run, then send the result back.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Dict
 from zoneinfo import ZoneInfo
 
@@ -27,6 +27,27 @@ def get_current_time(timezone_name: str = DEFAULT_TIMEZONE) -> str:
     except (ValueError, KeyError):
         return f"Unknown timezone '{timezone_name}'. Use an IANA name such as Asia/Kolkata."
     return datetime.now(zone).isoformat(timespec="seconds")
+
+
+@tool
+def days_until(target_date: str) -> str:
+    """Count the days from today (IST) until a date. Use it for any question about how many days away a date is.
+
+    :param target_date: Date in YYYY-MM-DD format, for example 2027-01-26.
+    :return: How many days away the date is, or an error message if the date is not valid.
+    """
+    try:
+        target = date.fromisoformat(target_date.strip())
+    except ValueError:
+        return f"Invalid date '{target_date}'. Use YYYY-MM-DD, for example 2027-01-26."
+
+    today = datetime.now(ZoneInfo(DEFAULT_TIMEZONE)).date()
+    days = (target - today).days
+    if days == 0:
+        return f"{target.isoformat()} is today."
+    if days > 0:
+        return f"{target.isoformat()} is {days} days from today ({today.isoformat()})."
+    return f"{target.isoformat()} was {-days} days ago."
 
 
 def main() -> None:

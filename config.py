@@ -9,6 +9,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Optional
 
+# Default model settings for lessons that build a model. Command-line values override these.
+DEFAULT_SETTINGS: Dict[str, object] = {"temperature": 0.2, "max_tokens": 2048}
+
 
 @dataclass(frozen=True)
 class RunConfig:

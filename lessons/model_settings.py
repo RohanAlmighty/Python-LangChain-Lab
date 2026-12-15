@@ -6,10 +6,7 @@ from typing import Dict
 
 from langchain.chat_models import init_chat_model
 
-from config import RunConfig, load_config
-
-# Lesson defaults. Anything passed on the command line (for example --temperature) overrides these.
-DEFAULT_SETTINGS: Dict[str, object] = {"temperature": 0.2, "max_tokens": 2048}
+from config import DEFAULT_SETTINGS, RunConfig, load_config
 
 
 def main() -> None:

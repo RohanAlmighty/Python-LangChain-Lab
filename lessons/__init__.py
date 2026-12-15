@@ -7,6 +7,7 @@ To add a lesson, import its module below and register it in LESSONS.
 from typing import Callable, Dict
 
 from lessons import (
+    agents,
     batch,
     chains,
     chat_model,
@@ -32,5 +33,6 @@ LESSONS: Dict[str, Callable[[], None]] = {
     "memory": memory.main,
     "model_settings": model_settings.main,
     "error_handling": error_handling.main,
+    "agents": agents.main,
 }
-DEFAULT_LESSON: str = "error_handling"
+DEFAULT_LESSON: str = "agents"
