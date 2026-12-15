@@ -1,22 +1,21 @@
 """
 Lesson 13: combine model settings, tools, retries, streaming, and memory in one agent.
 
-- Model settings: create the model with ``init_chat_model`` and shared defaults.
+- Model settings: create the model with shared defaults via ``create_chat_model``.
 - Tools: give the agent ``get_current_time`` and ``days_until``.
 - Error handling: retry temporary model errors with ``ModelRetryMiddleware``.
 - Streaming: stream each step as it happens with ``agent.stream(..., stream_mode="updates")``.
 - Memory: keep the message history across follow-up turns in a chat loop.
 """
 
-from typing import Dict, List
+from typing import List
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelRetryMiddleware
-from langchain.chat_models import init_chat_model
 from langchain.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.messages import BaseMessage
 
-from config import DEFAULT_SETTINGS, RunConfig, load_config
+from config import RunConfig, create_chat_model, load_config
 from lessons.error_handling import TRANSIENT_ERRORS
 from lessons.tools import days_until, get_current_time
 
@@ -63,15 +62,7 @@ def main() -> None:
     """
     config: RunConfig = load_config()
 
-    settings: Dict[str, object] = {**DEFAULT_SETTINGS, **config.model_options}
-    model = init_chat_model(
-        config.model,
-        model_provider="openai",
-        base_url=config.base_url,
-        api_key=config.api_key,
-        use_responses_api=True,
-        **settings,
-    )
+    model = create_chat_model(config)
 
     agent = create_agent(
         model=model,

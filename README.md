@@ -86,12 +86,12 @@ uv run python -m lessons.chat_model --provider groq --model openai/gpt-oss-20b "
   - `structured_output.py`: Enforce a Pydantic schema with `with_structured_output`.
   - `tools.py`: Let the model call a Python function, run it, and send the result back.
   - `memory.py`: Keep chat history across turns with `RunnableWithMessageHistory`. This class is deprecated and will be removed in LangChain 2.0.0, so its warnings are silenced in this lesson.
-  - `model_settings.py`: Set temperature and max tokens, and create the model with `init_chat_model`.
+  - `model_settings.py`: Set temperature and max tokens, and see which values are used.
   - `error_handling.py`: Retry temporary errors with `with_retry` and switch to a backup model with `with_fallbacks`.
   - `agents.py`: Let the model call tools in a loop with `create_agent` until it gives a final answer, and print each step.
   - `interactive_agent.py`: Combine model settings, tools, retries (`ModelRetryMiddleware`), streaming steps (`agent.stream`), and multi-turn memory in one interactive agent.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
-- `config.py`: CLI argument parsing, environment variable lookup, and provider config loading.
+- `config.py`: CLI argument parsing, environment variable lookup, provider config loading, and `create_chat_model` (uses `ChatOllama` with thinking off for Ollama agents).
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
 - `.env.example`: Template for the local `.env` file.
 
@@ -99,7 +99,7 @@ uv run python -m lessons.chat_model --provider groq --model openai/gpt-oss-20b "
 
 Each lesson builds on the one before it.
 
-- [x] **Chat model**: [`lessons/chat_model.py`](lessons/chat_model.py). Create a `ChatOpenAI` client and call it with a single string.
+- [x] **Chat model**: [`lessons/chat_model.py`](lessons/chat_model.py). Create a chat model with the shared `create_chat_model` helper and call it with a single string.
 - [x] **Messages**: [`lessons/messages.py`](lessons/messages.py). Send a `SystemMessage` and a `HumanMessage` as a list.
 - [x] **Prompt templates**: [`lessons/prompt_templates.py`](lessons/prompt_templates.py). Fill `{style}` and `{question}` placeholders with `ChatPromptTemplate`.
 - [x] **Chains and streaming**: [`lessons/chains.py`](lessons/chains.py). Join the template, model, and `StrOutputParser` with `|`, and print the reply as it streams.
@@ -108,7 +108,7 @@ Each lesson builds on the one before it.
 - [x] **Structured output**: [`lessons/structured_output.py`](lessons/structured_output.py). Enforce a Pydantic schema on the reply with `model.with_structured_output(...)`.
 - [x] **Tools**: [`lessons/tools.py`](lessons/tools.py). Let the model call a Python function, run it, and send the result back with `bind_tools` and `ToolMessage`.
 - [x] **Memory**: [`lessons/memory.py`](lessons/memory.py). Keep chat history across turns with `RunnableWithMessageHistory` (deprecated; warnings silenced here).
-- [x] **Model settings**: [`lessons/model_settings.py`](lessons/model_settings.py). Set temperature and max tokens, and create the model with `init_chat_model`.
+- [x] **Model settings**: [`lessons/model_settings.py`](lessons/model_settings.py). Set temperature and max tokens, and see which values are used.
 - [x] **Error handling**: [`lessons/error_handling.py`](lessons/error_handling.py). Retry temporary errors with `with_retry` and switch to a backup model with `with_fallbacks`.
 - [x] **Agents**: [`lessons/agents.py`](lessons/agents.py). Let the model call tools in a loop with `create_agent` until it has an answer, and print each step.
 - [x] **Interactive agent**: [`lessons/interactive_agent.py`](lessons/interactive_agent.py). Combine model settings, tools, retries (`ModelRetryMiddleware`), streaming steps (`agent.stream`), and multi-turn memory in one interactive agent.

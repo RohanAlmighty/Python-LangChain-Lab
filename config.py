@@ -9,6 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Optional
 
+from langchain.chat_models import init_chat_model
+from langchain_core.language_models import BaseChatModel
+from langchain_ollama import ChatOllama
+
 # Default model settings for lessons that build a model. Command-line values override these.
 DEFAULT_SETTINGS: Dict[str, object] = {"temperature": 0.2, "max_tokens": 2048}
 
@@ -19,6 +23,7 @@ class RunConfig:
 
     :param prompt: Prompt text to send to the model.
     :param model: Model identifier to invoke.
+    :param provider: Provider name, such as ``ollama`` or ``groq``.
     :param base_url: OpenAI-compatible API base URL for the selected provider.
     :param api_key: API key used to authenticate with the provider.
     :param model_options: Extra provider-specific keyword arguments passed to the model.
@@ -26,6 +31,7 @@ class RunConfig:
 
     prompt: str
     model: str
+    provider: str
     base_url: str
     api_key: str
     model_options: Dict[str, object]
@@ -119,7 +125,36 @@ def load_config() -> RunConfig:
     return RunConfig(
         prompt=prompt,
         model=model,
+        provider=args.provider,
         base_url=str(provider["base_url"]),
         api_key=api_key,
         model_options=model_options,
+    )
+
+
+def create_chat_model(config: RunConfig) -> BaseChatModel:
+    """Create a chat model from ``RunConfig``, handling provider-specific setup.
+
+    Ollama uses ``ChatOllama`` with thinking disabled so agent loops stay responsive;
+    other providers use ``init_chat_model`` over their OpenAI-compatible endpoint.
+
+    :param config: Run configuration from the command line and ``providers.json``.
+    :return: Configured chat model ready to invoke or pass to ``create_agent``.
+    """
+    settings: Dict[str, object] = {**DEFAULT_SETTINGS, **config.model_options}
+    if config.provider == "ollama":
+        return ChatOllama(
+            model=config.model,
+            base_url=config.base_url.removesuffix("/v1"),
+            reasoning=False,
+            temperature=settings["temperature"],
+            num_predict=settings["max_tokens"],
+        )
+    return init_chat_model(
+        config.model,
+        model_provider="openai",
+        base_url=config.base_url,
+        api_key=config.api_key,
+        use_responses_api=True,
+        **settings,
     )
