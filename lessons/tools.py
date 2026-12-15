@@ -4,6 +4,7 @@ Lesson 8: let the model ask for a Python function to run, then send the result b
 
 from datetime import datetime
 from typing import Dict
+from zoneinfo import ZoneInfo
 
 from langchain.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import BaseTool, tool
@@ -11,14 +12,16 @@ from langchain_openai import ChatOpenAI
 
 from config import RunConfig, load_config
 
+IST = ZoneInfo("Asia/Kolkata")
+
 
 @tool
 def get_current_time() -> str:
-    """Return the current local date and time on this machine, with its UTC offset.
+    """Return the current date and time in IST (India Standard Time, UTC+05:30).
 
-    :return: Current date and time in ISO 8601 format.
+    :return: Current date and time in ISO 8601 format, in IST.
     """
-    return datetime.now().astimezone().isoformat(timespec="seconds")
+    return datetime.now(IST).isoformat(timespec="seconds")
 
 
 def main() -> None:
