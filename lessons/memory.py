@@ -70,9 +70,6 @@ def main() -> None:
     question: str = config.prompt
 
     while True:
-        stored_count = len(get_session_history("demo").messages)
-        print(f"[debug] {stored_count} earlier messages sent along with this question")
-
         response = chat.invoke({"question": question}, config=session_config)
         print(f"AI: {response.text}\n")
 

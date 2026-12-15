@@ -32,7 +32,7 @@ Run a lesson by passing its module name to `python -m`. Each lesson takes the sa
 uv run python -m lessons.chat_model "Explain LangChain in one sentence"
 ```
 
-Or run the latest lesson (`memory`) through the entry point, or pick any lesson with `--lesson`:
+Or run the latest lesson (`model_settings`) through the entry point, or pick any lesson with `--lesson`:
 
 ```bash
 uv run python main.py "Explain LangChain in one sentence"
@@ -60,11 +60,13 @@ cp .env.example .env
 
 | Flag | Description |
 | --- | --- |
-| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `memory`). |
+| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `model_settings`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
 | `--provider` | Provider key from `providers.json` (`ollama` or `groq`). |
 | `--model` | Model alias from `providers.json` (e.g. `qwen4b`, `qwen8b`) or full model name. |
 | `--reasoning-effort` | Override the provider's reasoning effort (e.g. `low`, `medium`, `high`). |
+| `--temperature` | Sampling temperature (`0` is most deterministic). Applies to every lesson. |
+| `--max-tokens` | Maximum number of tokens in the reply. Applies to every lesson. |
 
 Example with Groq and a custom model:
 
@@ -84,6 +86,7 @@ uv run python -m lessons.chat_model --provider groq --model openai/gpt-oss-20b "
   - `structured_output.py`: Enforce a Pydantic schema with `with_structured_output`.
   - `tools.py`: Let the model call a Python function, run it, and send the result back.
   - `memory.py`: Keep chat history across turns with `RunnableWithMessageHistory`. This class is deprecated and will be removed in LangChain 2.0.0, so its warnings are silenced in this lesson.
+  - `model_settings.py`: Set temperature and max tokens, and create the model with `init_chat_model`.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
 - `config.py`: CLI argument parsing, environment variable lookup, and provider config loading.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
@@ -102,7 +105,7 @@ Each lesson builds on the one before it.
 - [x] **Structured output**: [`lessons/structured_output.py`](lessons/structured_output.py). Enforce a Pydantic schema on the reply with `model.with_structured_output(...)`.
 - [x] **Tools**: [`lessons/tools.py`](lessons/tools.py). Let the model call a Python function, run it, and send the result back with `bind_tools` and `ToolMessage`.
 - [x] **Memory**: [`lessons/memory.py`](lessons/memory.py). Keep chat history across turns with `RunnableWithMessageHistory` (deprecated; warnings silenced here).
-- [ ] **Model settings**: set temperature and max tokens, and switch providers with `init_chat_model`.
+- [x] **Model settings**: [`lessons/model_settings.py`](lessons/model_settings.py). Set temperature and max tokens, and create the model with `init_chat_model`.
 - [ ] **Error handling**: add retries and a fallback model.
 - [ ] **Agents**: let the model pick tools in a loop until it has an answer.
 

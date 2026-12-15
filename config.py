@@ -52,6 +52,14 @@ def _parse_args(providers: Dict[str, Dict[str, object]]) -> argparse.Namespace:
     parser.add_argument(
         "--reasoning-effort", help="Override reasoning effort (e.g. low, medium, high)."
     )
+    parser.add_argument(
+        "--temperature",
+        type=float,
+        help="Sampling temperature (0 is most deterministic).",
+    )
+    parser.add_argument(
+        "--max-tokens", type=int, help="Maximum number of tokens in the reply."
+    )
     return parser.parse_args()
 
 
@@ -100,6 +108,10 @@ def load_config() -> RunConfig:
     model_options: Dict[str, object] = (
         {"reasoning": {"effort": reasoning_effort}} if reasoning_effort else {}
     )
+    if args.temperature is not None:
+        model_options["temperature"] = args.temperature
+    if args.max_tokens is not None:
+        model_options["max_tokens"] = args.max_tokens
 
     return RunConfig(
         prompt=prompt,

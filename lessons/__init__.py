@@ -12,6 +12,7 @@ from lessons import (
     chat_model,
     memory,
     messages,
+    model_settings,
     output_parsers,
     prompt_templates,
     structured_output,
@@ -28,5 +29,6 @@ LESSONS: Dict[str, Callable[[], None]] = {
     "structured_output": structured_output.main,
     "tools": tools.main,
     "memory": memory.main,
+    "model_settings": model_settings.main,
 }
-DEFAULT_LESSON: str = "memory"
+DEFAULT_LESSON: str = "model_settings"
