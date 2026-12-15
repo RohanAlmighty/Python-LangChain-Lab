@@ -15,7 +15,7 @@ Each LangChain topic has its own file in `lessons/`. Shared setup (CLI parsing a
 - Python 3.10+
 - [`uv`](https://docs.astral.sh/uv/)
 - One of the configured OpenAI-compatible providers:
-  - **Ollama** running locally at `http://localhost:11434/v1`, with `phi4-mini` (`phi`, default) and `qwen3:8b` (`qwen`)
+  - **Ollama** running locally at `http://localhost:11434/v1`, with `qwen3:4b` (`qwen4b`, default) and `qwen3:8b` (`qwen8b`)
   - **Groq** with a `GROQ_API_KEY` environment variable
 
 ## Getting Started
@@ -53,7 +53,7 @@ Put your settings in a `.env` file at the project root. VS Code loads it into th
 cp .env.example .env
 ```
 
-- `LLM_PROVIDER`: Default provider (`phi`, `qwen`, or `groq`). Defaults to `phi`.
+- `LLM_PROVIDER`: Default provider (`ollama` or `groq`). Defaults to `ollama`.
 - `GROQ_API_KEY`: Required only when using `--provider groq` or `LLM_PROVIDER=groq`.
 
 ### CLI Options
@@ -62,8 +62,8 @@ cp .env.example .env
 | --- | --- |
 | `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `tools`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
-| `--provider` | Provider key from `providers.json` (`phi`, `qwen`, or `groq`). |
-| `--model` | Override the provider's default model. |
+| `--provider` | Provider key from `providers.json` (`ollama` or `groq`). |
+| `--model` | Model alias from `providers.json` (e.g. `qwen4b`, `qwen8b`) or full model name. |
 | `--reasoning-effort` | Override the provider's reasoning effort (e.g. `low`, `medium`, `high`). |
 
 Example with Groq and a custom model:

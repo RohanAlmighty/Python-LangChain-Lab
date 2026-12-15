@@ -3,21 +3,21 @@
     "api_key": null,
     "api_key_env": "GROQ_API_KEY",
     "base_url": "https://api.groq.com/openai/v1",
-    "model": "openai/gpt-oss-20b",
+    "default_model": "openai/gpt-oss-20b",
+    "models": {
+      "gpt-oss-20b": "openai/gpt-oss-20b"
+    },
     "reasoning_effort": "low"
   },
-  "phi": {
+  "ollama": {
     "api_key": "ollama",
     "api_key_env": null,
     "base_url": "http://localhost:11434/v1",
-    "model": "phi4-mini",
-    "reasoning_effort": "low"
-  },
-  "qwen": {
-    "api_key": "ollama",
-    "api_key_env": null,
-    "base_url": "http://localhost:11434/v1",
-    "model": "qwen3:8b",
+    "default_model": "qwen3:4b",
+    "models": {
+      "qwen4b": "qwen3:4b",
+      "qwen8b": "qwen3:8b"
+    },
     "reasoning_effort": "low"
   }
 }

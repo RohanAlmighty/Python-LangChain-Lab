@@ -28,7 +28,7 @@ class RunConfig:
     model_options: Dict[str, object]
 
 
-def _parse_args(providers: Dict[str, Dict[str, Optional[str]]]) -> argparse.Namespace:
+def _parse_args(providers: Dict[str, Dict[str, object]]) -> argparse.Namespace:
     """Parse CLI arguments for prompt and provider overrides.
 
     :param providers: Mapping of supported provider names to their config dicts.
@@ -42,10 +42,13 @@ def _parse_args(providers: Dict[str, Dict[str, Optional[str]]]) -> argparse.Name
     parser.add_argument(
         "--provider",
         choices=providers,
-        default=os.getenv("LLM_PROVIDER", "phi").casefold(),
-        help="Provider to use (default: LLM_PROVIDER or phi).",
+        default=os.getenv("LLM_PROVIDER", "ollama").casefold(),
+        help="Provider to use (default: LLM_PROVIDER or ollama).",
     )
-    parser.add_argument("--model", help="Override the provider's default model.")
+    parser.add_argument(
+        "--model",
+        help="Model alias from providers.json or full model name (default: provider's default_model).",
+    )
     parser.add_argument(
         "--reasoning-effort", help="Override reasoning effort (e.g. low, medium, high)."
     )
@@ -60,7 +63,7 @@ def load_config() -> RunConfig:
     """
 
     providers_path = Path(__file__).with_name("providers.json")
-    providers: Dict[str, Dict[str, Optional[str]]] = json.loads(
+    providers: Dict[str, Dict[str, object]] = json.loads(
         providers_path.read_text(encoding="utf-8")
     )
     args = _parse_args(providers)
@@ -74,9 +77,17 @@ def load_config() -> RunConfig:
         raise ValueError("Prompt cannot be empty.")
 
     provider = providers[args.provider]
-    model: str = (args.model or str(provider["model"])).strip()
-    api_key: Optional[str] = provider["api_key"] or os.getenv(
-        str(provider["api_key_env"])
+    model_aliases: Dict[str, str] = dict(provider.get("models") or {})  # type: ignore[arg-type]
+    requested_model: str = (args.model or "").strip()
+    model: str = (
+        model_aliases.get(requested_model, requested_model)
+        if requested_model
+        else str(provider["default_model"])
+    )
+    api_key: Optional[str] = (
+        str(provider["api_key"])
+        if provider["api_key"] is not None
+        else os.getenv(str(provider["api_key_env"]))
     )
     if not api_key:
         raise ValueError(
@@ -84,7 +95,7 @@ def load_config() -> RunConfig:
         )
 
     reasoning_effort: Optional[str] = (
-        args.reasoning_effort or provider.get("reasoning_effort") or ""
+        args.reasoning_effort or str(provider.get("reasoning_effort") or "")
     ).strip() or None
     model_options: Dict[str, object] = (
         {"reasoning": {"effort": reasoning_effort}} if reasoning_effort else {}

@@ -2,8 +2,9 @@
 Lesson 8: let the model ask for a Python function to run, then send the result back.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from typing import Dict
+from zoneinfo import ZoneInfo
 
 from langchain.messages import HumanMessage, ToolMessage
 from langchain_core.tools import BaseTool, tool
@@ -11,16 +12,21 @@ from langchain_openai import ChatOpenAI
 
 from config import RunConfig, load_config
 
-IST = timezone(timedelta(hours=5, minutes=30), "IST")
+DEFAULT_TIMEZONE: str = "Asia/Kolkata"  # IST (India Standard Time, UTC+05:30)
 
 
 @tool
-def get_current_time() -> str:
-    """Return the current date and time in IST (India Standard Time, UTC+05:30).
+def get_current_time(timezone_name: str = DEFAULT_TIMEZONE) -> str:
+    """Return the current date and time in an IANA timezone. Defaults to IST (Asia/Kolkata).
 
-    :return: Current date and time in ISO 8601 format, in IST.
+    :param timezone_name: IANA timezone name, for example Asia/Kolkata, America/New_York, or Europe/London.
+    :return: Current date and time in ISO 8601 format, or an error message if the timezone is unknown.
     """
-    return datetime.now(IST).isoformat(timespec="seconds")
+    try:
+        zone = ZoneInfo(timezone_name or DEFAULT_TIMEZONE)
+    except (ValueError, KeyError):
+        return f"Unknown timezone '{timezone_name}'. Use an IANA name such as Asia/Kolkata."
+    return datetime.now(zone).isoformat(timespec="seconds")
 
 
 def main() -> None:
@@ -49,7 +55,7 @@ def main() -> None:
     messages.append(ai_message)
 
     if not ai_message.tool_calls:
-        print(ai_message.content)
+        print(ai_message.text)
         return
 
     for tool_call in ai_message.tool_calls:
@@ -58,7 +64,7 @@ def main() -> None:
         messages.append(ToolMessage(content=str(result), tool_call_id=tool_call["id"]))
 
     final_message = model_with_tools.invoke(messages)
-    print(final_message.content)
+    print(final_message.text)
 
 
 if __name__ == "__main__":
