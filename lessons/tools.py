@@ -2,9 +2,8 @@
 Lesson 8: let the model ask for a Python function to run, then send the result back.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Dict
-from zoneinfo import ZoneInfo
 
 from langchain.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import BaseTool, tool
@@ -12,7 +11,7 @@ from langchain_openai import ChatOpenAI
 
 from config import RunConfig, load_config
 
-IST = ZoneInfo("Asia/Kolkata")
+IST = timezone(timedelta(hours=5, minutes=30), "IST")
 
 
 @tool
