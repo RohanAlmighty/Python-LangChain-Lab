@@ -32,10 +32,11 @@ Run a lesson by passing its module name to `python -m`. Each lesson takes the sa
 uv run python -m lessons.chat_model "Explain LangChain in one sentence"
 ```
 
-Or run the latest lesson (batch) through the entry point. It asks for three questions and answers them in one batch:
+Or run the latest lesson (`structured_output`) through the entry point, or pick any lesson with `--lesson`:
 
 ```bash
 uv run python main.py "Explain LangChain in one sentence"
+uv run python main.py --lesson chains "Explain LangChain in one sentence"
 ```
 
 Or run interactively (you will be prompted to type a question):
@@ -59,6 +60,7 @@ cp .env.example .env
 
 | Flag | Description |
 | --- | --- |
+| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `structured_output`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
 | `--provider` | Provider key from `providers.json` (`ollama` or `groq`). |
 | `--model` | Override the provider's default model. |
@@ -72,14 +74,15 @@ uv run python -m lessons.chat_model --provider groq --model openai/gpt-oss-20b "
 
 ## Project Structure
 
-- `lessons/`: One file per LangChain topic. Read and edit these while learning.
+- `lessons/`: One file per LangChain topic. Read and edit these while learning. New lessons are registered in `lessons/__init__.py`.
   - `chat_model.py`: Create a chat model and invoke it with one string.
   - `messages.py`: Send a system message and a human message.
   - `prompt_templates.py`: Fill placeholders in a chat prompt template.
   - `chains.py`: Join prompt, model, and parser with `|`, then stream the reply.
   - `batch.py`: Run a chain on a batch of questions.
   - `output_parsers.py`: Ask for JSON and parse the reply into a dictionary.
-- `main.py`: Entry point that runs the latest lesson (`lessons/batch.py`).
+  - `structured_output.py`: Enforce a Pydantic schema with `with_structured_output`.
+- `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
 - `config.py`: CLI argument parsing, environment variable lookup, and provider config loading.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
 - `.env.example`: Template for the local `.env` file.
@@ -94,7 +97,7 @@ Each lesson builds on the one before it.
 - [x] **Chains and streaming**: [`lessons/chains.py`](lessons/chains.py). Join the template, model, and `StrOutputParser` with `|`, and print the reply as it streams.
 - [x] **Batch**: [`lessons/batch.py`](lessons/batch.py). Run the same chain over a list of inputs with `chain.batch(...)`.
 - [x] **Output parsers**: [`lessons/output_parsers.py`](lessons/output_parsers.py). Ask for JSON and parse the reply into a Python dictionary with `JsonOutputParser`.
-- [ ] **Structured output**: ask the model for a fixed schema.
+- [x] **Structured output**: [`lessons/structured_output.py`](lessons/structured_output.py). Enforce a Pydantic schema on the reply with `model.with_structured_output(...)`.
 - [ ] **Tools**: let the model ask your Python functions to run, then send the results back.
 - [ ] **Memory**: keep chat history across questions.
 - [ ] **Model settings**: set temperature and max tokens, and switch providers with `init_chat_model`.

@@ -1,3 +1,28 @@
 """
 Lesson modules, one per LangChain topic. Run each with `python -m lessons.<name>`.
+
+To add a lesson, import its module below and register it in LESSONS.
 """
+
+from typing import Callable, Dict
+
+from lessons import (
+    batch,
+    chains,
+    chat_model,
+    messages,
+    output_parsers,
+    prompt_templates,
+    structured_output,
+)
+
+LESSONS: Dict[str, Callable[[], None]] = {
+    "chat_model": chat_model.main,
+    "messages": messages.main,
+    "prompt_templates": prompt_templates.main,
+    "chains": chains.main,
+    "batch": batch.main,
+    "output_parsers": output_parsers.main,
+    "structured_output": structured_output.main,
+}
+DEFAULT_LESSON: str = "structured_output"
