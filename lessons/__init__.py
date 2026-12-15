@@ -9,6 +9,7 @@ from typing import Callable, Dict
 from lessons import (
     agents,
     batch,
+    interactive_agent,
     chains,
     chat_model,
     error_handling,
@@ -34,5 +35,6 @@ LESSONS: Dict[str, Callable[[], None]] = {
     "model_settings": model_settings.main,
     "error_handling": error_handling.main,
     "agents": agents.main,
+    "interactive_agent": interactive_agent.main,
 }
-DEFAULT_LESSON: str = "agents"
+DEFAULT_LESSON: str = "interactive_agent"

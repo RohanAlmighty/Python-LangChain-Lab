@@ -30,24 +30,28 @@ def get_current_time(timezone_name: str = DEFAULT_TIMEZONE) -> str:
 
 
 @tool
-def days_until(target_date: str) -> str:
-    """Count the days from today (IST) until a date. Use it for any question about how many days away a date is.
+def days_until(target_date: str, today: str) -> str:
+    """Count the days from today until a target date. Get today's date from get_current_time first, then pass it here.
 
-    :param target_date: Date in YYYY-MM-DD format, for example 2027-01-26.
-    :return: How many days away the date is, or an error message if the date is not valid.
+    :param target_date: Target date in YYYY-MM-DD format, for example 2027-01-26.
+    :param today: Today's date or date-time as returned by get_current_time, for example 2026-12-15T21:35:00+05:30.
+    :return: How many days away the target date is, or an error message if an input is not valid.
     """
     try:
         target = date.fromisoformat(target_date.strip())
     except ValueError:
-        return f"Invalid date '{target_date}'. Use YYYY-MM-DD, for example 2027-01-26."
+        return f"Invalid target_date '{target_date}'. Use YYYY-MM-DD, for example 2027-01-26."
+    try:
+        current = datetime.fromisoformat(today.strip()).date()
+    except ValueError:
+        return f"Invalid today '{today}'. Pass the value returned by get_current_time."
 
-    today = datetime.now(ZoneInfo(DEFAULT_TIMEZONE)).date()
-    days = (target - today).days
+    days = (target - current).days
     if days == 0:
-        return f"{target.isoformat()} is today."
+        return f"{target.isoformat()} is today ({current.isoformat()})."
     if days > 0:
-        return f"{target.isoformat()} is {days} days from today ({today.isoformat()})."
-    return f"{target.isoformat()} was {-days} days ago."
+        return f"{target.isoformat()} is {days} days from {current.isoformat()}."
+    return f"{target.isoformat()} was {-days} days before {current.isoformat()}."
 
 
 def main() -> None:
