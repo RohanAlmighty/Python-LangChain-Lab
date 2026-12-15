@@ -10,6 +10,7 @@ from lessons import (
     batch,
     chains,
     chat_model,
+    memory,
     messages,
     output_parsers,
     prompt_templates,
@@ -26,5 +27,6 @@ LESSONS: Dict[str, Callable[[], None]] = {
     "output_parsers": output_parsers.main,
     "structured_output": structured_output.main,
     "tools": tools.main,
+    "memory": memory.main,
 }
-DEFAULT_LESSON: str = "tools"
+DEFAULT_LESSON: str = "memory"
