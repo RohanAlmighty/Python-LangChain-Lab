@@ -35,10 +35,10 @@ def main() -> None:
     chain = prompt_template | model | StrOutputParser()
 
     questions = [config.prompt]
-    for number in (2, 3):
-        question = input(f"Question {number}: ").strip()
+    for _ in range(2):
+        question = input("Ask a question: ").strip()
         if not question:
-            raise ValueError(f"Question {number} cannot be empty.")
+            raise ValueError("Prompt cannot be empty.")
         questions.append(question)
     inputs = [{"style": "one short sentence", "question": q} for q in questions]
 
