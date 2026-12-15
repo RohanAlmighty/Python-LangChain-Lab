@@ -2,6 +2,7 @@
 Lesson 8: let the model ask for a Python function to run, then send the result back.
 """
 
+from datetime import datetime
 from typing import Dict
 
 from langchain.messages import HumanMessage, SystemMessage, ToolMessage
@@ -12,14 +13,12 @@ from config import RunConfig, load_config
 
 
 @tool
-def multiply(a: int, b: int) -> int:
-    """Multiply two integers and return the product.
+def get_current_time() -> str:
+    """Return the current local date and time on this machine, with its UTC offset.
 
-    :param a: First integer.
-    :param b: Second integer.
-    :return: The product of a and b.
+    :return: Current date and time in ISO 8601 format.
     """
-    return a * b
+    return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
 def main() -> None:
@@ -36,15 +35,15 @@ def main() -> None:
         api_key=config.api_key,
     )
 
-    tools: list[BaseTool] = [multiply]
+    tools: list[BaseTool] = [get_current_time]
     tools_by_name: Dict[str, BaseTool] = {t.name: t for t in tools}
     model_with_tools = model.bind_tools(tools)
 
     messages = [
         SystemMessage(
             content=(
-                "You are a helpful assistant. When calling a tool, pass actual "
-                "argument values, not the parameter schema."
+                "You are a helpful assistant. You have no clock, so if a tool "
+                "can answer the question, call it instead of guessing."
             )
         ),
         HumanMessage(content=config.prompt),
