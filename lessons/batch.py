@@ -1,5 +1,5 @@
 """
-Lesson 5: run the same chain on a batch of questions in one call.
+Lesson 5: run the same chain on a batch of user-entered questions in one call.
 """
 
 from langchain_core.output_parsers import StrOutputParser
@@ -34,11 +34,12 @@ def main() -> None:
 
     chain = prompt_template | model | StrOutputParser()
 
-    questions = [
-        config.prompt,
-        "What is a prompt template?",
-        "What is an output parser?",
-    ]
+    questions = [config.prompt]
+    for number in (2, 3):
+        question = input(f"Question {number}: ").strip()
+        if not question:
+            raise ValueError(f"Question {number} cannot be empty.")
+        questions.append(question)
     inputs = [{"style": "one short sentence", "question": q} for q in questions]
 
     answers = chain.batch(inputs)

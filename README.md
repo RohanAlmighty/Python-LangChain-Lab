@@ -32,7 +32,7 @@ Run a lesson by passing its module name to `python -m`. Each lesson takes the sa
 uv run python -m lessons.chat_model "Explain LangChain in one sentence"
 ```
 
-Or run the latest lesson (batch) through the entry point. It answers your question plus two fixed questions in one batch:
+Or run the latest lesson (batch) through the entry point. It asks for three questions and answers them in one batch:
 
 ```bash
 uv run python main.py "Explain LangChain in one sentence"
