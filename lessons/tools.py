@@ -4,7 +4,7 @@ Lesson 8: let the model ask for a Python function to run, then send the result b
 
 from typing import Dict
 
-from langchain.messages import HumanMessage, ToolMessage
+from langchain.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import BaseTool, tool
 from langchain_openai import ChatOpenAI
 
@@ -34,15 +34,21 @@ def main() -> None:
         model=config.model,
         base_url=config.base_url,
         api_key=config.api_key,
-        use_responses_api=True,
-        **config.model_options,
     )
 
     tools: list[BaseTool] = [multiply]
     tools_by_name: Dict[str, BaseTool] = {t.name: t for t in tools}
     model_with_tools = model.bind_tools(tools)
 
-    messages = [HumanMessage(content=config.prompt)]
+    messages = [
+        SystemMessage(
+            content=(
+                "You are a helpful assistant. When calling a tool, pass actual "
+                "argument values, not the parameter schema."
+            )
+        ),
+        HumanMessage(content=config.prompt),
+    ]
 
     ai_message = model_with_tools.invoke(messages)
     messages.append(ai_message)
