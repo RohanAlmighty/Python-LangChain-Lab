@@ -32,7 +32,7 @@ Run a lesson by passing its module name to `python -m`. Each lesson takes the sa
 uv run python -m lessons.chat_model "Explain LangChain in one sentence"
 ```
 
-Or run the latest lesson (`structured_output`) through the entry point, or pick any lesson with `--lesson`:
+Or run the latest lesson (`tools`) through the entry point, or pick any lesson with `--lesson`:
 
 ```bash
 uv run python main.py "Explain LangChain in one sentence"
@@ -60,7 +60,7 @@ cp .env.example .env
 
 | Flag | Description |
 | --- | --- |
-| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `structured_output`). |
+| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `tools`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
 | `--provider` | Provider key from `providers.json` (`ollama` or `groq`). |
 | `--model` | Override the provider's default model. |
@@ -82,6 +82,7 @@ uv run python -m lessons.chat_model --provider groq --model openai/gpt-oss-20b "
   - `batch.py`: Run a chain on a batch of questions.
   - `output_parsers.py`: Ask for JSON and parse the reply into a dictionary.
   - `structured_output.py`: Enforce a Pydantic schema with `with_structured_output`.
+  - `tools.py`: Let the model call a Python function, run it, and send the result back.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
 - `config.py`: CLI argument parsing, environment variable lookup, and provider config loading.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
@@ -98,7 +99,7 @@ Each lesson builds on the one before it.
 - [x] **Batch**: [`lessons/batch.py`](lessons/batch.py). Run the same chain over a list of inputs with `chain.batch(...)`.
 - [x] **Output parsers**: [`lessons/output_parsers.py`](lessons/output_parsers.py). Ask for JSON and parse the reply into a Python dictionary with `JsonOutputParser`.
 - [x] **Structured output**: [`lessons/structured_output.py`](lessons/structured_output.py). Enforce a Pydantic schema on the reply with `model.with_structured_output(...)`.
-- [ ] **Tools**: let the model ask your Python functions to run, then send the results back.
+- [x] **Tools**: [`lessons/tools.py`](lessons/tools.py). Let the model call a Python function, run it, and send the result back with `bind_tools` and `ToolMessage`.
 - [ ] **Memory**: keep chat history across questions.
 - [ ] **Model settings**: set temperature and max tokens, and switch providers with `init_chat_model`.
 - [ ] **Error handling**: add retries and a fallback model.

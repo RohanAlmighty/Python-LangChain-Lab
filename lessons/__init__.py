@@ -14,6 +14,7 @@ from lessons import (
     output_parsers,
     prompt_templates,
     structured_output,
+    tools,
 )
 
 LESSONS: Dict[str, Callable[[], None]] = {
@@ -24,5 +25,6 @@ LESSONS: Dict[str, Callable[[], None]] = {
     "batch": batch.main,
     "output_parsers": output_parsers.main,
     "structured_output": structured_output.main,
+    "tools": tools.main,
 }
-DEFAULT_LESSON: str = "structured_output"
+DEFAULT_LESSON: str = "tools"
