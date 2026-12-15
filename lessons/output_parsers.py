@@ -33,7 +33,9 @@ def main() -> None:
         [
             (
                 "system",
-                "You are a helpful assistant. Reply only with JSON.\n"
+                "You are a helpful assistant. Reply only with a JSON object "
+                'containing two keys: "answer" (one short sentence) and '
+                '"keywords" (a list of 3 short keywords).\n'
                 "{format_instructions}",
             ),
             ("human", "{question}"),
