@@ -1,40 +1,26 @@
 """
 Lesson modules, one per LangChain topic. Run each with `python -m lessons.<name>`.
 
-To add a lesson, import its module below and register it in LESSONS.
+To add a lesson, add its name and module path to LESSONS. Modules are imported only when
+they run, so `python -m lessons.<name>` does not load the same file twice.
 """
 
-from typing import Callable, Dict
+from typing import Dict
 
-from lessons import (
-    agents,
-    batch,
-    interactive_agent,
-    chains,
-    chat_model,
-    error_handling,
-    memory,
-    messages,
-    model_settings,
-    output_parsers,
-    prompt_templates,
-    structured_output,
-    tools,
-)
-
-LESSONS: Dict[str, Callable[[], None]] = {
-    "chat_model": chat_model.main,
-    "messages": messages.main,
-    "prompt_templates": prompt_templates.main,
-    "chains": chains.main,
-    "batch": batch.main,
-    "output_parsers": output_parsers.main,
-    "structured_output": structured_output.main,
-    "tools": tools.main,
-    "memory": memory.main,
-    "model_settings": model_settings.main,
-    "error_handling": error_handling.main,
-    "agents": agents.main,
-    "interactive_agent": interactive_agent.main,
+LESSONS: Dict[str, str] = {
+    "chat_model": "lessons.chat_model",
+    "messages": "lessons.messages",
+    "prompt_templates": "lessons.prompt_templates",
+    "chains": "lessons.chains",
+    "batch": "lessons.batch",
+    "output_parsers": "lessons.output_parsers",
+    "structured_output": "lessons.structured_output",
+    "tools": "lessons.tools",
+    "memory": "lessons.memory",
+    "model_settings": "lessons.model_settings",
+    "error_handling": "lessons.error_handling",
+    "agents": "lessons.agents",
+    "interactive_agent": "lessons.interactive_agent",
 }
+
 DEFAULT_LESSON: str = "interactive_agent"
