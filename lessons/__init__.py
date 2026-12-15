@@ -10,6 +10,7 @@ from lessons import (
     batch,
     chains,
     chat_model,
+    error_handling,
     memory,
     messages,
     model_settings,
@@ -30,5 +31,6 @@ LESSONS: Dict[str, Callable[[], None]] = {
     "tools": tools.main,
     "memory": memory.main,
     "model_settings": model_settings.main,
+    "error_handling": error_handling.main,
 }
-DEFAULT_LESSON: str = "model_settings"
+DEFAULT_LESSON: str = "error_handling"
