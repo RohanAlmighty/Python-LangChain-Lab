@@ -49,7 +49,9 @@ def main() -> None:
     tools_by_name: Dict[str, BaseTool] = {t.name: t for t in tools}
     model_with_tools = model.bind_tools(tools)
 
-    messages = [HumanMessage(content=config.prompt)]
+    # Experiment: "/no_think" asks Qwen3 to skip its thinking step, which may speed it up.
+    # Other models will see this text too, so remove it once the comparison is done.
+    messages = [HumanMessage(content=f"{config.prompt} /no_think")]
 
     ai_message = model_with_tools.invoke(messages)
     messages.append(ai_message)

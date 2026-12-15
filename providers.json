@@ -16,7 +16,8 @@
     "default_model": "qwen3:4b",
     "models": {
       "qwen4b": "qwen3:4b",
-      "qwen8b": "qwen3:8b"
+      "qwen8b": "qwen3:8b",
+      "phi4mini": "phi4-mini"
     },
     "reasoning_effort": "low"
   }
