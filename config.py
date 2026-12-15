@@ -42,8 +42,8 @@ def _parse_args(providers: Dict[str, Dict[str, Optional[str]]]) -> argparse.Name
     parser.add_argument(
         "--provider",
         choices=providers,
-        default=os.getenv("LLM_PROVIDER", "ollama").casefold(),
-        help="Provider to use (default: LLM_PROVIDER or ollama).",
+        default=os.getenv("LLM_PROVIDER", "phi").casefold(),
+        help="Provider to use (default: LLM_PROVIDER or phi).",
     )
     parser.add_argument("--model", help="Override the provider's default model.")
     parser.add_argument(

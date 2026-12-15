@@ -6,11 +6,18 @@
     "model": "openai/gpt-oss-20b",
     "reasoning_effort": "low"
   },
-  "ollama": {
+  "phi": {
     "api_key": "ollama",
     "api_key_env": null,
     "base_url": "http://localhost:11434/v1",
     "model": "phi4-mini",
+    "reasoning_effort": "low"
+  },
+  "qwen": {
+    "api_key": "ollama",
+    "api_key_env": null,
+    "base_url": "http://localhost:11434/v1",
+    "model": "qwen3:8b",
     "reasoning_effort": "low"
   }
 }
