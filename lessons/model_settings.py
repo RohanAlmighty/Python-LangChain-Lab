@@ -1,14 +1,16 @@
 """
-Lesson 10: set model settings such as temperature and max tokens, and see which values are used.
+Lesson 10: set model settings such as temperature and max tokens, and create the model with init_chat_model.
 """
 
 from typing import Dict
 
-from config import DEFAULT_SETTINGS, RunConfig, create_chat_model, load_config
+from langchain.chat_models import init_chat_model
+
+from config import DEFAULT_SETTINGS, RunConfig, load_config
 
 
 def main() -> None:
-    """Create a chat model with the default and command-line settings, invoke it, and print the settings and reply.
+    """Create a chat model with explicit settings, invoke it, and print the settings and reply.
 
     :return: None.
     """
@@ -16,9 +18,17 @@ def main() -> None:
     config: RunConfig = load_config()
 
     settings: Dict[str, object] = {**DEFAULT_SETTINGS, **config.model_options}
-    model = create_chat_model(config)
+    model = init_chat_model(
+        config.model,
+        # All our providers speak the OpenAI API, so we use the "openai" provider with a custom base_url.
+        model_provider="openai",
+        base_url=config.base_url,
+        api_key=config.api_key,
+        use_responses_api=True,
+        **settings,
+    )
 
-    print(f"Settings: temperature={settings['temperature']}, max_tokens={settings['max_tokens']}\n")
+    print(f"Settings: temperature={model.temperature}, max_tokens={model.max_tokens}\n")
     response = model.invoke(config.prompt)
     print(response.text)
 

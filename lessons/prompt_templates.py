@@ -3,7 +3,9 @@ Lesson 3: fill a chat prompt template with placeholders.
 """
 
 from langchain_core.prompts import ChatPromptTemplate
-from config import RunConfig, create_chat_model, load_config
+from langchain_openai import ChatOpenAI
+
+from config import RunConfig, load_config
 
 
 def main() -> None:
@@ -14,7 +16,13 @@ def main() -> None:
 
     config: RunConfig = load_config()
 
-    model = create_chat_model(config)
+    model = ChatOpenAI(
+        model=config.model,
+        base_url=config.base_url,
+        api_key=config.api_key,
+        use_responses_api=True,
+        **config.model_options,
+    )
 
     prompt_template = ChatPromptTemplate.from_messages(
         [

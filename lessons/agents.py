@@ -5,13 +5,14 @@ The agent calls the model. If the model asks for a tool, the agent runs it, send
 and repeats. It stops when the model replies without asking for a tool.
 """
 
-from typing import List
+from typing import Dict, List
 
 from langchain.agents import create_agent
+from langchain.chat_models import init_chat_model
 from langchain.messages import AIMessage, ToolMessage
 from langchain_core.messages import BaseMessage
 
-from config import RunConfig, create_chat_model, load_config
+from config import DEFAULT_SETTINGS, RunConfig, load_config
 from lessons.tools import days_until, get_current_time
 
 # Upper limit on steps (model calls and tool calls). It stops the agent if it keeps looping.
@@ -26,7 +27,16 @@ def main() -> None:
     :return: None.
     """
     config: RunConfig = load_config()
-    model = create_chat_model(config)
+
+    settings: Dict[str, object] = {**DEFAULT_SETTINGS, **config.model_options}
+    model = init_chat_model(
+        config.model,
+        model_provider="openai",
+        base_url=config.base_url,
+        api_key=config.api_key,
+        use_responses_api=True,
+        **settings,
+    )
 
     agent = create_agent(
         model=model,

@@ -5,8 +5,9 @@ Lesson 11: handle failures with retries and fallback models.
 - ``with_fallbacks`` switches to another model when the first one still fails.
 """
 
-from dataclasses import replace
+from typing import Dict
 
+from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
 from langchain_core.runnables import Runnable
 from openai import (
@@ -16,7 +17,7 @@ from openai import (
     RateLimitError,
 )
 
-from config import RunConfig, create_chat_model, load_config
+from config import DEFAULT_SETTINGS, RunConfig, load_config
 
 # A model name that does not exist. The call fails on purpose so the fallback runs.
 PRIMARY_MODEL: str = "lesson-model-that-does-not-exist"
@@ -37,7 +38,15 @@ def build_model(config: RunConfig, model_name: str) -> BaseChatModel:
     :param model_name: Model name to create.
     :return: Configured chat model.
     """
-    return create_chat_model(replace(config, model=model_name))
+    settings: Dict[str, object] = {**DEFAULT_SETTINGS, **config.model_options}
+    return init_chat_model(
+        model_name,
+        model_provider="openai",
+        base_url=config.base_url,
+        api_key=config.api_key,
+        use_responses_api=True,
+        **settings,
+    )
 
 
 def add_retries(model: BaseChatModel) -> Runnable:

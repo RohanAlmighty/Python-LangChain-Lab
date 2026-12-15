@@ -8,7 +8,9 @@ from zoneinfo import ZoneInfo
 
 from langchain.messages import HumanMessage, ToolMessage
 from langchain_core.tools import BaseTool, tool
-from config import RunConfig, create_chat_model, load_config
+from langchain_openai import ChatOpenAI
+
+from config import RunConfig, load_config
 
 DEFAULT_TIMEZONE: str = "Asia/Kolkata"  # IST (India Standard Time, UTC+05:30)
 
@@ -60,7 +62,13 @@ def main() -> None:
 
     config: RunConfig = load_config()
 
-    model = create_chat_model(config)
+    model = ChatOpenAI(
+        model=config.model,
+        base_url=config.base_url,
+        api_key=config.api_key,
+        use_responses_api=True,
+        **config.model_options,
+    )
 
     tools: list[BaseTool] = [get_current_time]
     tools_by_name: Dict[str, BaseTool] = {t.name: t for t in tools}
