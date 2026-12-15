@@ -2,8 +2,10 @@
 Lesson 9: keep chat history across turns with RunnableWithMessageHistory.
 """
 
+import warnings
 from typing import Dict
 
+from langchain_core._api.deprecation import LangChainDeprecationWarning
 from langchain_core.chat_history import (
     BaseChatMessageHistory,
     InMemoryChatMessageHistory,
@@ -13,6 +15,10 @@ from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_openai import ChatOpenAI
 
 from config import RunConfig, load_config
+
+# RunnableWithMessageHistory and its history classes are deprecated (removal in 2.0.0).
+# Silenced on purpose for this lesson; the README notes the trade-off.
+warnings.filterwarnings("ignore", category=LangChainDeprecationWarning)
 
 
 def main() -> None:
@@ -64,6 +70,9 @@ def main() -> None:
     question: str = config.prompt
 
     while True:
+        stored_count = len(get_session_history("demo").messages)
+        print(f"[debug] {stored_count} earlier messages sent along with this question")
+
         response = chat.invoke({"question": question}, config=session_config)
         print(f"AI: {response.text}\n")
 

@@ -83,7 +83,7 @@ uv run python -m lessons.chat_model --provider groq --model openai/gpt-oss-20b "
   - `output_parsers.py`: Ask for JSON and parse the reply into a dictionary.
   - `structured_output.py`: Enforce a Pydantic schema with `with_structured_output`.
   - `tools.py`: Let the model call a Python function, run it, and send the result back.
-  - `memory.py`: Keep chat history across turns with `RunnableWithMessageHistory`.
+  - `memory.py`: Keep chat history across turns with `RunnableWithMessageHistory`. This class is deprecated and will be removed in LangChain 2.0.0, so its warnings are silenced in this lesson.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
 - `config.py`: CLI argument parsing, environment variable lookup, and provider config loading.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
@@ -101,7 +101,7 @@ Each lesson builds on the one before it.
 - [x] **Output parsers**: [`lessons/output_parsers.py`](lessons/output_parsers.py). Ask for JSON and parse the reply into a Python dictionary with `JsonOutputParser`.
 - [x] **Structured output**: [`lessons/structured_output.py`](lessons/structured_output.py). Enforce a Pydantic schema on the reply with `model.with_structured_output(...)`.
 - [x] **Tools**: [`lessons/tools.py`](lessons/tools.py). Let the model call a Python function, run it, and send the result back with `bind_tools` and `ToolMessage`.
-- [x] **Memory**: [`lessons/memory.py`](lessons/memory.py). Keep chat history across turns with `MessagesPlaceholder` and `RunnableWithMessageHistory`.
+- [x] **Memory**: [`lessons/memory.py`](lessons/memory.py). Keep chat history across turns with `RunnableWithMessageHistory` (deprecated; warnings silenced here).
 - [ ] **Model settings**: set temperature and max tokens, and switch providers with `init_chat_model`.
 - [ ] **Error handling**: add retries and a fallback model.
 - [ ] **Agents**: let the model pick tools in a loop until it has an answer.
