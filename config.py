@@ -29,6 +29,7 @@ class RunConfig:
     base_url: str
     api_key: str
     model_options: Dict[str, object]
+    use_responses_api: bool = True
 
 
 def _parse_args(providers: Dict[str, Dict[str, object]]) -> argparse.Namespace:
@@ -105,12 +106,16 @@ def load_config() -> RunConfig:
             f"Set {provider['api_key_env']} to use the '{args.provider}' provider."
         )
 
+    use_responses_api: bool = bool(provider.get("use_responses_api", True))
     reasoning_effort: Optional[str] = (
         args.reasoning_effort or str(provider.get("reasoning_effort") or "")
     ).strip() or None
-    model_options: Dict[str, object] = (
-        {"reasoning": {"effort": reasoning_effort}} if reasoning_effort else {}
-    )
+    model_options: Dict[str, object] = {}
+    if reasoning_effort:
+        if use_responses_api:
+            model_options["reasoning"] = {"effort": reasoning_effort}
+        else:
+            model_options["reasoning_effort"] = reasoning_effort
     if args.temperature is not None:
         model_options["temperature"] = args.temperature
     if args.max_tokens is not None:
@@ -122,4 +127,5 @@ def load_config() -> RunConfig:
         base_url=str(provider["base_url"]),
         api_key=api_key,
         model_options=model_options,
+        use_responses_api=use_responses_api,
     )

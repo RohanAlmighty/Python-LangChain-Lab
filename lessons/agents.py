@@ -34,7 +34,7 @@ def main() -> None:
         model_provider="openai",
         base_url=config.base_url,
         api_key=config.api_key,
-        use_responses_api=True,
+        use_responses_api=config.use_responses_api,
         **settings,
     )
 
