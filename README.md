@@ -16,7 +16,7 @@ Each LangChain topic has its own file in `lessons/`. Shared setup (CLI parsing a
 - [`uv`](https://docs.astral.sh/uv/)
 - One of the configured OpenAI-compatible providers:
   - **Ollama** running locally at `http://localhost:11434/v1`, with `qwen3:4b` (`qwen4b`, default), `qwen3:8b` (`qwen8b`), and `phi4-mini` (`phi4mini`)
-  - **Groq** with a `GROQ_API_KEY` environment variable
+  - **Groq** with a `GROQ_API_KEY` environment variable (`openai/gpt-oss-20b` default)
   - **Gemini** with a `GEMINI_API_KEY` environment variable (`gemini-3.5-flash-lite` default)
 
 ## Getting Started
