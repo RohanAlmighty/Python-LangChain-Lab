@@ -5,10 +5,9 @@ Lesson 7: enforce a Pydantic schema on the model's reply with with_structured_ou
 from typing import List
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
-from config import RunConfig, load_config
+from config import RunConfig, create_chat_model, load_config
 
 
 class Answer(BaseModel):
@@ -32,13 +31,7 @@ def main() -> None:
 
     config: RunConfig = load_config()
 
-    model = ChatOpenAI(
-        model=config.model,
-        base_url=config.base_url,
-        api_key=config.api_key,
-        use_responses_api=config.use_responses_api,
-        **config.model_options,
-    )
+    model = create_chat_model(config)
 
     structured_model = model.with_structured_output(Answer)
 

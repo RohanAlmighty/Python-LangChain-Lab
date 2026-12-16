@@ -5,11 +5,14 @@ CLI and provider configuration loader for Python-LangChain-Lab.
 import argparse
 import json
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Optional
 
 from dotenv import load_dotenv
+from langchain.chat_models import init_chat_model
+from langchain_core.language_models import BaseChatModel
 
 # Load .env into os.environ without overriding variables already set in the shell.
 load_dotenv(Path(__file__).with_name(".env"), override=False)
@@ -23,15 +26,18 @@ class RunConfig:
     """Resolved runtime configuration for a chat model invocation.
 
     :param prompt: Prompt text to send to the model.
+    :param provider: Provider key from ``providers.json``, for example ``gemini``.
     :param model: Model identifier to invoke.
     :param base_url: OpenAI-compatible API base URL for the selected provider.
     :param api_key: API key used to authenticate with the provider.
     :param model_options: Extra provider-specific keyword arguments passed to the model.
+    :param use_responses_api: Whether the OpenAI integration should use the Responses API.
     """
 
     prompt: str
+    provider: str
     model: str
-    base_url: str
+    base_url: Optional[str]
     api_key: str
     model_options: Dict[str, object]
     use_responses_api: bool = True
@@ -122,15 +128,55 @@ def load_config() -> RunConfig:
         else:
             model_options["reasoning_effort"] = reasoning_effort
     if args.temperature is not None:
-        model_options["temperature"] = args.temperature
+        if args.provider == "gemini":
+            print(
+                f"Note: --temperature is not supported for Gemini model '{model}' and will be ignored.",
+                file=sys.stderr,
+            )
+        else:
+            model_options["temperature"] = args.temperature
     if args.max_tokens is not None:
         model_options["max_tokens"] = args.max_tokens
 
     return RunConfig(
         prompt=prompt,
+        provider=args.provider,
         model=model,
-        base_url=str(provider["base_url"]),
+        base_url=str(provider["base_url"]) if provider.get("base_url") else None,
         api_key=api_key,
         model_options=model_options,
         use_responses_api=use_responses_api,
+    )
+
+
+def create_chat_model(
+    config: RunConfig, model_name: Optional[str] = None
+) -> BaseChatModel:
+    """Create a chat model for the selected provider, using the lesson defaults and command-line overrides.
+
+    Gemini uses the native ``google_genai`` integration, because the OpenAI-compatible endpoint drops the
+    ``thought_signature`` that Gemini 3+ needs for tool calls. Gemini 3.5 models ignore temperature, so it is
+    removed for Gemini. All other providers use the ``openai`` integration with a custom base URL.
+
+    :param config: Run configuration from the command line and ``providers.json``.
+    :param model_name: Model name to create. Defaults to ``config.model``.
+    :return: Configured chat model ready to invoke.
+    """
+    settings: Dict[str, object] = {**DEFAULT_SETTINGS, **config.model_options}
+    name: str = model_name or config.model
+    if config.provider == "gemini":
+        settings.pop("temperature", None)
+        return init_chat_model(
+            name,
+            model_provider="google_genai",
+            api_key=config.api_key,
+            **settings,
+        )
+    return init_chat_model(
+        name,
+        model_provider="openai",
+        base_url=config.base_url,
+        api_key=config.api_key,
+        use_responses_api=config.use_responses_api,
+        **settings,
     )

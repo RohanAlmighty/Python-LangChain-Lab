@@ -12,9 +12,7 @@ from langchain_core.chat_history import (
 )
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables.history import RunnableWithMessageHistory
-from langchain_openai import ChatOpenAI
-
-from config import RunConfig, load_config
+from config import RunConfig, create_chat_model, load_config
 
 # RunnableWithMessageHistory and its history classes are deprecated (removal in 2.0.0).
 # Silenced on purpose for this lesson; the README notes the trade-off.
@@ -29,13 +27,7 @@ def main() -> None:
 
     config: RunConfig = load_config()
 
-    model = ChatOpenAI(
-        model=config.model,
-        base_url=config.base_url,
-        api_key=config.api_key,
-        use_responses_api=config.use_responses_api,
-        **config.model_options,
-    )
+    model = create_chat_model(config)
 
     prompt_template = ChatPromptTemplate.from_messages(
         [

@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = [
     "langchain",
+    "langchain-google-genai>=4.4.3",
     "langchain-openai",
     "python-dotenv>=1.2.4",
     "tzdata",
